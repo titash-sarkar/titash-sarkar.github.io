@@ -114,7 +114,7 @@ Cooperation, betrayal and trust, seen as strategies, and what they say about who
 :::essay symbol="Books · lectures · conversations · resources" title="The Bookshelf Argues" href="blog_html/the_bookshelf_argues.html"
 Rand on reason, Kafka on the absurd, Dostoevsky on conscience, and Sagan on wonder. Feynman, Susskind and Cox in the lecture hall; technical resources and long conversations beyond it. Their disagreements keep the questions alive.
 :::
-:::essay symbol="Reading · watching · listening" title="My Digital Library" href="blog_html/library.html"
+:::essay symbol="Reading · watching · listening" title="My Digital Library" href="https://titash-sarkar.github.io/digital-library/"
 A growing collection of books, essays, lectures and conversations that have shaped my thinking.
 :::
 :::
