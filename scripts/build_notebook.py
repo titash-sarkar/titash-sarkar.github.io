@@ -17,7 +17,7 @@ from build_post import parse_front_matter, render_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = Path(__file__).with_name("templates") / "notebook.html"
-COMPONENTS = {"hero", "prose", "section", "group", "essay", "quote"}
+COMPONENTS = {"hero", "prose", "section", "group", "essay", "quote", "montygame", "montyhost"}
 CLASS_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
 
 
@@ -110,6 +110,64 @@ def render_components(markdown: str, metadata: dict[str, str]) -> str:
                 cite = html.escape(attrs.get("cite", ""))
                 cite_html = f'<cite>{cite}</cite>' if cite else ""
                 output.append(f'<blockquote class="quote{extra}">{inner}{cite_html}</blockquote>')
+            elif tag == "montygame":
+                output.append('''<section class="monty-game" data-monty-game aria-labelledby="monty-game-title">
+  <h2 id="monty-game-title">Play a round</h2>
+  <p class="monty-intro">Pick a door. Monty will reveal a goat behind one of the others, then you can stay or switch.</p>
+  <div class="monty-stage">
+    <div class="monty-play-area">
+      <div class="monty-doors" aria-label="Choose a door">
+        <button class="monty-door" type="button" data-door="0"><span class="monty-door-label">Door 1</span><span class="monty-door-prize"></span></button>
+        <button class="monty-door" type="button" data-door="1"><span class="monty-door-label">Door 2</span><span class="monty-door-prize"></span></button>
+        <button class="monty-door" type="button" data-door="2"><span class="monty-door-label">Door 3</span><span class="monty-door-prize"></span></button>
+      </div>
+      <p class="monty-current" data-current role="status" aria-live="polite">Choose a door to begin.</p>
+    </div>
+    <div class="monty-panel">
+      <div class="monty-log" data-log role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div class="monty-summary" data-summary hidden>
+        <p class="monty-score" data-score>Switch: 0/0 wins · Stay: 0/0 wins</p>
+        <button class="monty-next" type="button" data-next>Play again</button>
+      </div>
+    </div>
+  </div>
+</section>''')
+            elif tag == "montyhost":
+                output.append('''<section class="monty-game monty-host-game" data-monty-host aria-labelledby="monty-host-title">
+  <h2 id="monty-host-title">Inside Monty’s room</h2>
+  <p class="monty-intro">From above, you can see both sides of the room: Monty knows the prizes behind the divider, while the player sees closed doors.</p>
+  <div class="monty-stage">
+    <div class="monty-play-area">
+      <div class="monty-room" data-room-scene aria-label="Cutaway room showing the player, Monty, and three doors">
+        <div class="room-floor"></div>
+        <div class="room-back-wall"></div>
+        <div class="room-side-wall room-left-wall"></div>
+        <div class="room-side-wall room-right-wall"></div>
+        <div class="room-host-position"><span class="room-person" aria-hidden="true"></span><span>Monty <small>sees behind the doors</small></span></div>
+        <div class="room-prizes" aria-label="Prizes visible to Monty">
+          <div class="room-prize" data-room-prize="0"></div>
+          <div class="room-prize" data-room-prize="1"></div>
+          <div class="room-prize" data-room-prize="2"></div>
+        </div>
+        <div class="room-partition">
+          <div class="room-door-slot"><div class="room-open-prize" data-open-prize="0"></div><button class="room-door" type="button" data-room-door="0">Door 1</button></div>
+          <div class="room-door-slot"><div class="room-open-prize" data-open-prize="1"></div><button class="room-door" type="button" data-room-door="1">Door 2</button></div>
+          <div class="room-door-slot"><div class="room-open-prize" data-open-prize="2"></div><button class="room-door" type="button" data-room-door="2">Door 3</button></div>
+        </div>
+        <div class="room-player-position"><span class="room-person" aria-hidden="true"></span><span>Player <small>sees closed doors</small></span></div>
+      </div>
+      <p class="room-annotation" data-host-annotation hidden></p>
+      <p class="monty-current" data-host-current role="status" aria-live="polite">Choose the player’s first door.</p>
+    </div>
+    <div class="monty-panel">
+      <div class="monty-log" data-host-log role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div class="monty-summary" data-host-summary hidden>
+        <p class="monty-score" data-host-score>Monty forced: 0 · Monty had a choice: 0</p>
+        <button class="monty-next" type="button" data-host-next>Try another setup</button>
+      </div>
+    </div>
+  </div>
+</section>''')
         flush()
         if nested:
             raise ValueError("Unclosed component block; expected :::")
@@ -127,6 +185,7 @@ def build(metadata: dict[str, str], content: str, output_parent: Path = ROOT) ->
         image_path = (ROOT / image).resolve()
         metadata["hero_image"] = Path(os.path.relpath(image_path, output_parent.resolve())).as_posix()
     rendered_content = render_components(content, metadata)
+    has_monty_game = "data-monty-game" in rendered_content or "data-monty-host" in rendered_content
     if not re.search(r"^:::hero(?:\s|$)", content, re.MULTILINE):
         image = metadata.get("hero_image", "")
         image_html = ""
@@ -142,7 +201,9 @@ def build(metadata: dict[str, str], content: str, output_parent: Path = ROOT) ->
         "{{TITLE}}": html.escape(metadata["title"]),
         "{{DESCRIPTION}}": html.escape(metadata.get("description", metadata["title"]), quote=True),
         "{{CONTENT}}": rendered_content,
-        "{{FOOTER}}": html.escape(metadata.get("footer", "A notebook of rational inquiry")),
+        "{{FOOTER}}": metadata.get("footer", "A notebook of rational inquiry"),
+        "{{GAME_STYLES}}": '<link rel="stylesheet" href="' + quote(Path(os.path.relpath(ROOT / "assets/monty_hall.css", output_parent.resolve())).as_posix(), safe="/:#?&=%") + '" />' if has_monty_game else "",
+        "{{GAME_SCRIPT}}": '<script src="' + quote(Path(os.path.relpath(ROOT / "assets/monty_hall.js", output_parent.resolve())).as_posix(), safe="/:#?&=%") + '" defer></script>' if has_monty_game else "",
     }
     for placeholder, value in replacements.items():
         template = template.replace(placeholder, value)

@@ -3,7 +3,7 @@ title: A Notebook of Rational Inquiry
 description: A notebook of rational inquiry exploring intelligence through physics, mathematics, philosophy, computation and the natural world.
 hero_image: assets/Exploring Ideas Toward Intelligence.png
 hero_alt: A visual exploration of ideas converging toward intelligence.
-footer: © 2026 · A Notebook of Rational Inquiry · Ideas and writing are my own. The visual design was developed with the help of AI.
+footer: <a href="blog_html/ai_transparency.html">AI transparency</a>
 ---
 
 :::hero
@@ -50,9 +50,6 @@ The Sycophancy!
 :::
 :::essay symbol="2017 → today" title="The Papers That Got Us Here" status="Coming soon"
 A reading list of the ideas behind modern AI.
-:::
-:::essay symbol="how this site is made" title="AI Transparency Statement" href="blog_html/ai_transparency.html"
-How I use AI tools while developing the essays, visuals and site.
 :::
 :::
 
